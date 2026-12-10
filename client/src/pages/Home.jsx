@@ -39,8 +39,6 @@ const AnimatedSection = ({ children, delay = 0 }) => {
 const Home = () => {
   usePageTitle();
   const [products, setProducts] = useState([]);
-  const [count, setCount] = useState({ orders: 0, products: 0, customers: 0 });
-  const [statsRef, statsInView] = useInView();
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
@@ -49,24 +47,6 @@ const Home = () => {
       .then((r) => setProducts(r.data.products || []))
       .catch(() => setProducts([]));
   }, []);
-
-  useEffect(() => {
-    if (!statsInView) return;
-    const targets = { orders: 1240, products: 86, customers: 4300 };
-    const steps = 60;
-    let step = 0;
-    const timer = setInterval(() => {
-      step++;
-      const ease = 1 - Math.pow(1 - step / steps, 3);
-      setCount({
-        orders: Math.floor(targets.orders * ease),
-        products: Math.floor(targets.products * ease),
-        customers: Math.floor(targets.customers * ease),
-      });
-      if (step >= steps) clearInterval(timer);
-    }, 2000 / steps);
-    return () => clearInterval(timer);
-  }, [statsInView]);
 
   return (
     <div style={{ overflowX: "hidden" }}>
@@ -195,63 +175,6 @@ const Home = () => {
           />
         </div>
       </section>
-
-      {/* Stats */}
-      <div
-        ref={statsRef}
-        style={{
-          background: "#0f0f0f",
-          padding: "40px 24px",
-          borderBottom: "1px solid #1a1a1a",
-        }}
-      >
-        <div
-          className="stats-grid"
-          style={{
-            maxWidth: 900,
-            margin: "0 auto",
-            display: "grid",
-            gap: 16,
-            textAlign: "center",
-          }}
-        >
-          {[
-            {
-              value: count.orders.toLocaleString() + "+",
-              label: "Happy Orders",
-            },
-            { value: count.products + "+", label: "Products" },
-            {
-              value: count.customers.toLocaleString() + "+",
-              label: "Customers",
-            },
-          ].map((stat) => (
-            <div key={stat.label}>
-              <p
-                style={{
-                  fontSize: 36,
-                  fontWeight: 700,
-                  color: "#fff",
-                  fontFamily: "Playfair Display, serif",
-                  marginBottom: 4,
-                }}
-              >
-                {stat.value}
-              </p>
-              <p
-                style={{
-                  fontSize: 10,
-                  color: "#6b6560",
-                  letterSpacing: 2,
-                  textTransform: "uppercase",
-                }}
-              >
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* Categories */}
       <div style={{ maxWidth: 1200, margin: "60px auto", padding: "0 24px" }}>

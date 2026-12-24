@@ -1,3 +1,4 @@
+const { protect, adminOnly } = require("../middleware/auth");
 const express = require("express");
 const router = express.Router();
 const mongoose = require("mongoose");
@@ -107,7 +108,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // GET all orders (admin)
-router.get("/", async (req, res) => {
+router.get("/", protect, adminOnly, async (req, res) => {
   try {
     const orders = await Order.find().sort({ createdAt: -1 });
     res.json({ orders });
@@ -117,7 +118,7 @@ router.get("/", async (req, res) => {
 });
 
 // PUT update order status (admin)
-router.put("/:id/status", async (req, res) => {
+router.put("/:id/status", protect, adminOnly, async (req, res) => {
   try {
     const user = getUser(req);
     if (!user) return res.status(401).json({ message: "Not authorized" });

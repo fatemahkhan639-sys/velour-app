@@ -1,3 +1,4 @@
+const { protect, adminOnly } = require("../middleware/auth");
 const express = require("express");
 const router = express.Router();
 const mongoose = require("mongoose");
@@ -99,7 +100,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // POST create product (admin)
-router.post("/", async (req, res) => {
+router.post("/", protect, adminOnly, async (req, res) => {
   try {
     const product = await Product.create(req.body);
     res.status(201).json({ product });
@@ -109,7 +110,7 @@ router.post("/", async (req, res) => {
 });
 
 // PUT update product (admin)
-router.put("/:id", async (req, res) => {
+router.put("/:id", protect, adminOnly, async (req, res) => {
   try {
     const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
@@ -122,7 +123,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETE product (admin)
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", protect, adminOnly, async (req, res) => {
   try {
     await Product.findByIdAndDelete(req.params.id);
     res.json({ message: "Product deleted" });
